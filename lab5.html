@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5-laboratoriya. Dinamik narxlaş simulyatori</title><link rel="stylesheet" href="lab.css"></head>
+<body><header><small>«Raqamli texnologiya va innovatsiyalar» · 5-amaliy maşğulot · <a href="index.html">barça laboratoriyalar</a></small>
+<h1>5-laboratoriya. Dinamik narxlaş simulyatori</h1></header>
+<main><div class="card"><h2>Topşiriq</h2><div class="note">Buyurtmalar va boş haydovçilar sonini özgartiring. Koeffitsient qöllanmadagi şartli qoida bilan hisoblanadi: nisbat 1 dan oşganda har 0,5 birlik uçun +0,25, yuqori çegaragaça. Soddalaştirilgan modelda yuqori narx talabning bir qismini kamaytiradi va qöşimça haydovçilarni jalb qiladi.</div></div>
+<div class="row"><div class="card"><h2>Bozor holati</h2>
+<label>Buyurtmalar (15 daqiqada) <b id="dv"></b></label><input id="d" type="range" min="50" max="1000" step="10" value="600">
+<label>Boş haydovçilar <b id="sv"></b></label><input id="s" type="range" min="20" max="600" step="10" value="150">
+<label>Oddiy narx, söm <b id="pv"></b></label><input id="p" type="range" min="8000" max="40000" step="1000" value="15000">
+<label>Yuqori çegara <b id="cv"></b></label><input id="c" type="range" min="1" max="4" step="0.1" value="2.5">
+<label>Narx sezgirligi: koeffitsient 1 ga oşganda talab neça % kamayadi <b id="ev"></b></label><input id="e" type="range" min="0" max="60" step="5" value="30">
+<label>Haydovçilar oqimi: koeffitsient 1 ga oşganda taklif neça % oşadi <b id="fv"></b></label><input id="f" type="range" min="0" max="100" step="5" value="40">
+</div><div class="card"><h2>Natija</h2><div class="kpi">
+<div><small>Koeffitsient</small><span class="out" id="k"></span></div>
+<div><small>Safar narxi</small><span class="out" id="pr"></span></div>
+<div><small>Xizmat körsatilgan</small><span class="out" id="sr"></span></div>
+<div><small>Kutib qolganlar</small><span class="out" id="un"></span></div></div>
+<canvas id="g" width="900" height="380"></canvas><div class="note" id="rec"></div></div></div>
+<div class="card"><h2>Savollar</h2><ol class="note" style="color:#1d2433"><li>Standart qiymatlarda koeffitsient va safar narxi qança? Ular qöllanmadagi namuna bilan mos keladimi?</li><li>Yuqori çegarani 1,5 ga tuşiring. Xizmat körsatilgan safarlar soni qanday özgaradi va nima uçun?</li><li>Haydovçilar oqimini 0 % qiling. Bu holatda dinamik narx kimga foyda keltiradi?</li></ol></div></main>
+<script src="lab.js"></script><script>const coef=(r,cap)=>Math.min(cap,1+0.25*Math.max(0,r-1)/0.5);
+function calc(){const D=+$('d').value,S=+$('s').value,P=+$('p').value,C=+$('c').value,E=+$('e').value/100,F=+$('f').value/100;
+const k=coef(D/S,C),Dk=D*Math.max(0,1-E*(k-1)),Sk=S*(1+F*(k-1)),serv=Math.min(Dk,Sk);
+$('k').textContent=fmt(k,2);$('pr').textContent=fmt(P*k,0)+' söm';$('sr').textContent=fmt(serv,0);$('un').textContent=fmt(Math.max(0,Dk-serv),0);
+const xs=[];for(let r=0;r<=6;r+=0.5)xs.push(r);
+plot($('g'),{xs,series:[{ys:xs.map(r=>coef(r,C)),color:'#2f5597'}],xlab:'Talab / taklif nisbati',ymin:0.8,ymax:4.2,vlines:[{x:Math.min(6,D/S),label:'hozir'}]});
+$('rec').textContent=`Dinamik narxsiz: ${S} ta safar, ${Math.max(0,D-S)} kişi kutadi. Dinamik narx bilan: ${fmt(serv,0)} ta safar; narx oşgani uçun ${fmt(D-Dk,0)} kişi boşqa transportni tanladi yoki kutişga qaror qildi.`;}
+bindSliders(['d','s','p','c','e','f'],calc);</script></body></html>

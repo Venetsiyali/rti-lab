@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-laboratoriya. Innovatsiyalar diffuziyasi</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#d9dee7; --acc:#2f5597; --bg:#f6f8fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:14px 16px; }
+  header small { color:var(--muted); display:block; font-size:13px; }
+  header h1 { margin:4px 0 0; font-size:19px; }
+  main { max-width:980px; margin:0 auto; padding:14px; display:grid; gap:14px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .card h2 { font-size:15px; margin:0 0 8px; }
+  .row { display:grid; grid-template-columns: 1fr; gap:12px; }
+  @media (min-width:820px){ .row { grid-template-columns: 320px 1fr; } }
+  label { display:block; font-size:14px; margin:10px 0 2px; }
+  label b { float:right; color:var(--acc); }
+  input[type=range] { width:100%; }
+  textarea { width:100%; min-height:110px; font-family: ui-monospace, Consolas, monospace; font-size:13px; border:1px solid var(--line); border-radius:6px; padding:6px; }
+  button { background:var(--acc); color:#fff; border:0; border-radius:6px; padding:8px 12px; font-size:14px; margin:6px 6px 0 0; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--acc); border:1px solid var(--acc); }
+  canvas { width:100%; height:auto; display:block; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { border-bottom:1px solid var(--line); padding:6px 4px; text-align:left; }
+  .note { font-size:13px; color:var(--muted); }
+  .legend span { display:inline-block; margin-right:12px; font-size:13px; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-1px; margin-right:4px; }
+</style>
+</head>
+<body>
+<header>
+  <small>«Raqamli texnologiya va innovatsiyalar» · 1-amaliy maşğulot</small>
+  <h1>1-laboratoriya. Innovatsiyalar diffuziyasi: Rodjers toifalari va Bass modeli</h1>
+</header>
+<main>
+  <div class="card">
+    <h2>Topşiriq</h2>
+    <div class="note">Slayderlarni surib, yangi texnologiya qanday tarqalişini kuzating. Innovatsiya koeffitsiyenti <i>p</i> — reklama va taşqi taʼsir, imitatsiya koeffitsiyenti <i>q</i> — «oğizdan-oğizga» taʼsir. Pastdagi oynaga real maʼlumotlarni kiritib, «Avtomatik moslaş» tugmasini bosing va model real egri çiziqqa qanday mos kelişini körib çiqing.</div>
+  </div>
+  <div class="row">
+    <div class="card">
+      <h2>Model parametrlari</h2>
+      <label>Innovatsiya koeffitsiyenti p <b id="pv"></b></label>
+      <input id="p" type="range" min="0.001" max="0.06" step="0.001" value="0.010">
+      <label>Imitatsiya koeffitsiyenti q <b id="qv"></b></label>
+      <input id="q" type="range" min="0.05" max="0.9" step="0.01" value="0.38">
+      <label>Bozor siğimi m, % <b id="mv"></b></label>
+      <input id="m" type="range" min="40" max="100" step="1" value="95">
+      <label>Boşlanğiç yil <b id="t0v"></b></label>
+      <input id="t0" type="range" min="1990" max="2015" step="1" value="2000">
+      <h2 style="margin-top:14px">Real maʼlumotlar (yil;foiz)</h2>
+      <textarea id="data">2000;0.5
+2019;70.4
+2020;71.1
+2021;76.6
+2022;83.9
+2023;89.0
+2024;89.5</textarea>
+      <div class="note">Standart qiymatlar: Özbekistonda Internetdan foydalanuvçilar uluşi, Jahon banki (IT.NET.USER.ZS). Öz maʼlumotlaringizni xuddi şu formatda kiriting.</div>
+      <button id="fit">Avtomatik moslaş</button><button class="ghost" id="reset">Asl holat</button>
+    </div>
+    <div class="card">
+      <h2>Tarqaliş egri çiziği</h2>
+      <canvas id="c" width="900" height="460"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:#2f5597"></i>jami tarqaliş (model)</span>
+        <span><i class="sw" style="background:#c55a11"></i>yillik yangi foydalanuvçilar (model)</span>
+        <span><i class="sw" style="background:#000"></i>real maʼlumotlar</span>
+      </div>
+      <table id="tbl"></table>
+      <div class="note" id="err"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Savollar</h2>
+    <ol class="note" style="color:#1d2433">
+      <li>q ni 0,2 dan 0,6 ga oşirganda egri çiziq şakli qanday özgaradi? Erta köpçilik bosqiçi qaysi yilga siljiydi?</li>
+      <li>Avtomatik moslaşdan keyin olingan p va q qiymatlarini yozing. Qaysi biri katta va bu nimani anglatadi?</li>
+      <li>Model va real nuqtalar eng köp qaysi yillarda farq qiladi? Sababini tuşuntiring.</li>
+    </ol>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const S = { p:0.010, q:0.38, m:95, t0:2000 };
+const CATS = [[2.5,'Innovatorlar'],[16,'Erta qabul qiluvçilar'],[50,'Erta köpçilik'],[84,'Kech köpçilik']];
+function bass(t, p, q, m) { // jami ulush, %
+  if (t < 0) return 0;
+  const e = Math.exp(-(p + q) * t);
+  return m * (1 - e) / (1 + (q / p) * e);
+}
+function readData() {
+  return $('data').value.split(/\n/).map(s => s.trim().replace(',', '.').split(/[;\s\t]+/)).filter(a => a.length >= 2)
+    .map(a => [parseFloat(a[0]), parseFloat(a[1])]).filter(a => isFinite(a[0]) && isFinite(a[1]));
+}
+function fit() {
+  const d = readData(); if (d.length < 3) return;
+  let best = null;
+  for (let t0 = 1990; t0 <= 2015; t0++)
+    for (let p = 0.001; p <= 0.06; p += 0.001)
+      for (let q = 0.05; q <= 0.9; q += 0.01)
+        for (let m = 60; m <= 100; m += 2) {
+          let e = 0; for (const [y, v] of d) { const r = bass(y - t0, p, q, m) - v; e += r * r; }
+          if (!best || e < best.e) best = { e, p, q, m, t0 };
+        }
+  Object.assign(S, { p: +best.p.toFixed(3), q: +best.q.toFixed(2), m: best.m, t0: best.t0 });
+  sync(); $('err').textContent = 'Örtaça kvadratik xato (RMSE): ' + Math.sqrt(best.e / d.length).toFixed(2) + ' foiz punkt';
+}
+function sync() { ['p','q','m','t0'].forEach(k => $(k).value = S[k]); draw(); }
+function draw() {
+  ['p','q','m','t0'].forEach(k => S[k] = parseFloat($(k).value));
+  $('pv').textContent = S.p.toFixed(3); $('qv').textContent = S.q.toFixed(2); $('mv').textContent = S.m; $('t0v').textContent = S.t0;
+  const cv = $('c'), g = cv.getContext('2d'), W = cv.width, H = cv.height, L = 52, R = 16, T = 14, B = 40;
+  const y0 = S.t0, y1 = S.t0 + 35;
+  const X = y => L + (y - y0) / (y1 - y0) * (W - L - R), Y = v => H - B - v / 100 * (H - T - B);
+  g.clearRect(0, 0, W, H); g.font = '14px system-ui'; g.lineWidth = 1;
+  // toifa chegaralari
+  let prev = 0;
+  CATS.forEach(([th, name], k) => {
+    g.strokeStyle = '#b8c2d6'; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(L, Y(th * S.m / 100)); g.lineTo(W - R, Y(th * S.m / 100)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#7a8599'; g.fillText(th + '% — ' + name, L + 6, Y(th * S.m / 100) - 4);
+  });
+  // o'qlar
+  g.strokeStyle = '#333'; g.beginPath(); g.moveTo(L, T); g.lineTo(L, H - B); g.lineTo(W - R, H - B); g.stroke();
+  g.fillStyle = '#333';
+  for (let v = 0; v <= 100; v += 20) { g.fillText(v, 18, Y(v) + 5); }
+  for (let y = Math.ceil(y0 / 5) * 5; y <= y1; y += 5) { g.fillText(y, X(y) - 16, H - B + 20); }
+  // model
+  g.strokeStyle = '#2f5597'; g.lineWidth = 3; g.beginPath();
+  for (let y = y0; y <= y1; y += 0.25) { const v = bass(y - y0, S.p, S.q, S.m); y === y0 ? g.moveTo(X(y), Y(v)) : g.lineTo(X(y), Y(v)); } g.stroke();
+  g.fillStyle = 'rgba(197,90,17,0.55)';
+  for (let y = y0 + 1; y <= y1; y++) { const n = bass(y - y0, S.p, S.q, S.m) - bass(y - 1 - y0, S.p, S.q, S.m); const h = Y(0) - Y(n); g.fillRect(X(y) - 4, Y(0) - h, 8, h); }
+  // real
+  g.fillStyle = '#000'; readData().forEach(([y, v]) => { if (y >= y0 && y <= y1) { g.beginPath(); g.arc(X(y), Y(v), 5, 0, 7); g.fill(); } });
+  // jadval
+  let rows = '<tr><th>Toifa chegarasi</th><th>Model böyiça yil</th></tr>';
+  CATS.forEach(([th, name]) => {
+    let yr = '—'; for (let y = y0; y <= y1; y += 0.1) if (bass(y - y0, S.p, S.q, S.m) >= th * S.m / 100) { yr = Math.round(y); break; }
+    rows += `<tr><td>${th}% (${name} tugaydi)</td><td>${yr}</td></tr>`;
+  });
+  $('tbl').innerHTML = rows;
+}
+['p','q','m','t0'].forEach(k => $(k).addEventListener('input', draw));
+$('data').addEventListener('input', draw);
+$('fit').addEventListener('click', fit);
+$('reset').addEventListener('click', () => { Object.assign(S, { p:0.010, q:0.38, m:95, t0:2000 }); sync(); $('err').textContent=''; });
+draw();
+</script>
+</body>
+</html>

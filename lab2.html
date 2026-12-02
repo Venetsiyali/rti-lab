@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2-laboratoriya. TCO va PUE kalkulyatori</title><link rel="stylesheet" href="lab.css"></head>
+<body><header><small>«Raqamli texnologiya va innovatsiyalar» · 2-amaliy maşğulot · <a href="index.html">barça laboratoriyalar</a></small>
+<h1>2-laboratoriya. TCO va PUE kalkulyatori</h1></header>
+<main><div class="card"><h2>Topşiriq</h2><div class="note">Slayderlar orqali ikki variant — öz serveri va bulutli xizmatning umumiy egalik xarajatini soliştiring. Standart qiymatlar qöllanmadagi savdo kompaniyasi misoliga mos keladi (bulutda öqitiş 5 mln va zaxira kanal oyiga 0,5 mln söm deb olingan). Pastda maʼlumotlar markazining energiya samaradorligini PUE orqali baholang.</div></div>
+<div class="row"><div class="card"><h2>Kiriş maʼlumotlari (mln söm)</h2>
+<label>Xodimlar soni <b id="nv"></b></label><input id="n" type="range" min="5" max="80" step="1" value="25">
+<label>Bulut obunasi, bir xodimga oyiga <b id="subv"></b></label><input id="sub" type="range" min="0.05" max="0.4" step="0.01" value="0.15">
+<label>Server va litsenziyalar (bir marta) <b id="srvv"></b></label><input id="srv" type="range" min="20" max="150" step="1" value="60">
+<label>Öz serveri: oylik xarajat <b id="opxv"></b></label><input id="opx" type="range" min="1" max="10" step="0.1" value="4.5">
+<label>Davr, oy <b id="mv"></b></label><input id="m" type="range" min="12" max="60" step="6" value="36">
+<h2 style="margin-top:14px">Maʼlumotlar markazi</h2>
+<label>IT quvvati, MVt <b id="itv"></b></label><input id="it" type="range" min="0.1" max="5" step="0.1" value="1">
+<label>PUE <b id="puev"></b></label><input id="pue" type="range" min="1.05" max="2.5" step="0.05" value="1.5">
+</div><div class="card"><h2>Natija</h2><div class="kpi">
+<div><small>A — öz serveri, TCO</small><span class="out" id="ta"></span></div>
+<div><small>B — bulut, TCO</small><span class="out" id="tb"></span></div>
+<div><small>Tenglaşiş nuqtasi</small><span class="out" id="be"></span></div>
+<div><small>Markazning yillik isteʼmoli</small><span class="out" id="en"></span></div></div>
+<canvas id="c" width="900" height="420"></canvas><div class="note" id="rec"></div></div></div>
+<div class="card"><h2>Savollar</h2><ol class="note" style="color:#1d2433"><li>Xodimlar sonini 25 dan 50 ga oşiring. Qaysi variant arzon böldi va nima uçun?</li><li>Obuna narxi 20 foizga oşsa, tenglaşiş nuqtasi qanday siljiydi?</li><li>PUE ni 2,0 dan 1,2 ga kamaytirganda yillik isteʼmol neça foizga kamayadi?</li></ol></div></main>
+<script src="lab.js"></script><script>function calc(){const n=+$('n').value,s=+$('sub').value,sv=+$('srv').value,o=+$('opx').value,m=+$('m').value,it=+$('it').value,p=+$('pue').value;
+const A=x=>sv+o*m,Bf=x=>5+(x*s+0.5)*m; $('ta').textContent=fmt(A(n),1)+' mln';$('tb').textContent=fmt(Bf(n),1)+' mln';
+const be=(sv+o*m-5-0.5*m)/(s*m); $('be').textContent=be>0?fmt(be,1)+' xodim':'—';
+$('en').textContent=fmt(it*p*8760,0)+' MVt·soat';
+const xs=[];for(let x=5;x<=80;x+=5)xs.push(x);
+plot($('c'),{xs,series:[{ys:xs.map(A),color:'#7f7f7f'},{ys:xs.map(Bf),color:'#2f5597'}],xlab:'Xodimlar soni',vlines:[{x:Math.min(80,Math.max(5,be)),label:'tenglaşiş'},{x:n,color:'#2e7d32',label:'hozir'}]});
+$('rec').textContent=(Bf(n)<A(n)?'Hozirgi xodimlar sonida bulut arzonroq: ':'Hozirgi xodimlar sonida öz serveri arzonroq: ')+fmt(Math.abs(A(n)-Bf(n)),1)+' mln söm farq. Kulrang çiziq — öz serveri, kök — bulut.';}
+bindSliders(['n','sub','srv','opx','m','it','pue'],calc);</script></body></html>

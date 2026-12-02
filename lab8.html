@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8-laboratoriya. Aqlli uy: energiya va qaytiş effekti</title><link rel="stylesheet" href="lab.css"></head>
+<body><header><small>«Raqamli texnologiya va innovatsiyalar» · 8-amaliy maşğulot · <a href="index.html">barça laboratoriyalar</a></small>
+<h1>8-laboratoriya. Aqlli uy: energiya va qaytiş effekti</h1></header>
+<main><div class="card"><h2>Topşiriq</h2><div class="note">Konditsioner va aqlli tizim parametrlarini kiriting. Kalkulyator kutiş rejimidagi isteʼmol va qaytiş effektini hisobga olib, sof tejamkorlik va özini qoplaş muddatini topadi.</div></div>
+<div class="row"><div class="card"><h2>Kiriş</h2>
+<label>Konditsioner quvvati, kVt <b id="pv"></b></label><input id="p" type="range" min="1" max="5" step="0.1" value="2.5">
+<label>Soat/kun <b id="hv"></b></label><input id="h" type="range" min="2" max="16" value="10">
+<label>Kun/yil <b id="dv"></b></label><input id="d" type="range" min="30" max="200" step="10" value="120">
+<label>Tejaş foizi <b id="sv"></b></label><input id="s" type="range" min="0" max="40" value="15">
+<label>Kutiş quvvati, Vt <b id="wv"></b></label><input id="w" type="range" min="0" max="30" value="3">
+<label>Qaytiş effekti, soat/kun <b id="rv"></b></label><input id="r" type="range" min="0" max="2" step="0.1" value="0">
+<label>Tizim narxi, ming söm <b id="cv"></b></label><input id="c" type="range" min="300" max="5000" step="100" value="1500">
+<label>Tarif, söm/kVt·soat <b id="tv"></b></label><input id="t" type="range" min="300" max="2500" step="50" value="1000">
+</div><div class="card"><h2>Natija</h2><div class="kpi">
+<div><small>Tejalgan energiya</small><span class="out" id="a"></span></div>
+<div><small>Kutiş + qaytiş effekti</small><span class="out" id="b"></span></div>
+<div><small>Sof tejamkorlik</small><span class="out" id="n"></span></div>
+<div><small>Özini qoplaş</small><span class="out" id="pb"></span></div></div>
+<canvas id="g" width="900" height="380"></canvas><div class="note" id="rec"></div></div></div>
+<div class="card"><h2>Savollar</h2><ol class="note" style="color:#1d2433"><li>Standart qiymatlarda özini qoplaş muddati qança? U 8.8-jadval bilan mos keladimi?</li><li>Qaytiş effekti neça soat bölganda tizim umuman özini qoplamay qoladi?</li><li>Tejaş foizini 15 % dan 25 % ga oşiriş va qaytiş effektini yöqotişdan qaysi biri muhimroq?</li></ol></div></main>
+<script src="lab.js"></script><script>function calc(){const P=+$('p').value,H=+$('h').value,D=+$('d').value,S=+$('s').value/100,W=+$('w').value,R=+$('r').value,C=+$('c').value*1000,T=+$('t').value;
+const sav=P*H*D*S,st=W*8.76,re=P*R*D,net=sav-st-re;
+$('a').textContent=fmt(sav,0)+' kVt·soat';$('b').textContent=fmt(st+re,0)+' kVt·soat';$('n').textContent=fmt(net,0)+' kVt·soat';
+$('pb').textContent=net>0?fmt(C/(net*T),1)+' yil':'qoplamaydi';
+const xs=[];for(let x=0;x<=2;x+=0.1)xs.push(Math.round(x*10)/10);
+plot($('g'),{xs,series:[{ys:xs.map(x=>{const n=sav-st-P*x*D;return n>0?Math.min(40,C/(n*T)):40}),color:'#2f5597'}],xlab:'Qaytiş effekti, soat/kun',ymin:0,ymax:40,vlines:[{x:R,label:'hozir'}]});
+$('rec').textContent=`Grafik: qaytiş effektiga qarab özini qoplaş muddati (yil; 40 — qoplamaydi). Yiliga tejaladi: ${fmt(Math.max(0,net)*T/1000,0)} ming söm.`;}
+bindSliders(['p','h','d','s','w','r','c','t'],calc);</script></body></html>

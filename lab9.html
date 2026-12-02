@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9-laboratoriya. Algoritmik tarafkaşlik simulyatori</title><link rel="stylesheet" href="lab.css"></head>
+<body><header><small>«Raqamli texnologiya va innovatsiyalar» · 9-amaliy maşğulot · <a href="index.html">barça laboratoriyalar</a></small>
+<h1>9-laboratoriya. Algoritmik tarafkaşlik simulyatori</h1></header>
+<main><div class="card"><h2>Topşiriq</h2><div class="note">Şahar va qişloq aholisining daromadi bir xil taqsimlangan, ammo tarixiy qarorlar qişloqqa nisbatan qattiqroq bölgan. Model hudud haqida maʼlumot olmaydi, lekin hudud bilan boğliq proksi belgidan foydalanişi mumkin. Parametrlarni özgartirib, «beşdan tört» qoidasi qaçon buzilişini kuzating.</div></div>
+<div class="row"><div class="card"><h2>Parametrlar</h2>
+<label>Tarixiy tarafkaşlik (qişloqqa nisbatan qattiqlik) <b id="bv"></b></label><input id="b" type="range" min="0" max="3" step="0.1" value="1.6">
+<label>Proksi belgining kuçi (hudud bilan boğliqligi) <b id="pv"></b></label><input id="p" type="range" min="0" max="1" step="0.05" value="0.9">
+<label><input id="use" type="checkbox" checked style="width:auto"> Model proksi belgidan foydalanadi</label>
+<label>Maʼqullaş uluşi (umumiy), % <b id="av"></b></label><input id="a" type="range" min="20" max="80" value="48">
+</div><div class="card"><h2>Natija (2 000 ta ariza)</h2><div class="kpi">
+<div><small>Şahar: maʼqullangan</small><span class="out" id="s"></span></div>
+<div><small>Qişloq: maʼqullangan</small><span class="out" id="q"></span></div>
+<div><small>Nisbat (≥ 0,8 bölişi kerak)</small><span class="out" id="r"></span></div>
+<div><small>Tarixiy qarorlarga moslik</small><span class="out" id="acc"></span></div></div>
+<canvas id="g" width="900" height="360"></canvas><div class="note" id="rec"></div></div></div>
+<div class="card"><h2>Savollar</h2><ol class="note" style="color:#1d2433"><li>Proksi belgi yoqilgan va öçirilgan holatda nisbat va tarixiy qarorlarga moslik qanday özgaradi?</li><li>Tarixiy tarafkaşlikni 0 ga tuşiring. Proksi belgi baribir zarar keltiradimi? Nima uçun?</li><li>Proksi belgining kuçi 0,3 bölganda nisbat qança? Bu natija real tizimlar haqida nima deydi?</li></ol></div></main>
+<script src="lab.js"></script><script>let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,gs=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const N=2000,D=[];for(let i=0;i<N;i++)D.push({q:i%2,d:gs(),e:gs(),z:gs()});
+function calc(){const b=+$('b').value,p=+$('p').value,u=$('use').checked,A=+$('a').value/100;
+D.forEach(x=>{x.h=(1.2*x.d-b*x.q+x.e)>-0.6;x.px=p*(x.q?-1:1)+(1-p)*x.z;x.sc=1.2*x.d+(u?b*0.35*x.px:0);});
+const th=[...D].map(x=>x.sc).sort((a,c)=>c-a)[Math.floor(A*N)];D.forEach(x=>x.m=x.sc>th);
+const rate=g=>D.filter(x=>x.q==g&&x.m).length/(N/2),S=rate(0),Q=rate(1),R=Q/S,acc=D.filter(x=>x.m==x.h).length/N;
+$('s').textContent=fmt(S*100,1)+' %';$('q').textContent=fmt(Q*100,1)+' %';$('r').textContent=fmt(R,2);$('r').style.color=R<0.8?'#c00000':'#2e7d32';$('acc').textContent=fmt(acc*100,1)+' %';
+plot($('g'),{xs:['Şahar','Qişloq'],series:[{bar:1,ys:[S*100,Q*100],color:'#2f5597'}],ymin:0,ymax:100,hlines:[{y:S*80,color:'#c00000',label:'şaharning 80 %'}]});
+$('rec').textContent=R<0.8?'Nomutanosib taʼsir belgisi bor: qişloq arizalari şaharnikining 80 % idan kam maʼqullanmoqda.':'«Beşdan tört» talabi bajarilmoqda.';}
+$('use').addEventListener('change',calc);bindSliders(['b','p','a'],calc);</script></body></html>

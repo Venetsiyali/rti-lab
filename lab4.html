@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-laboratoriya. Samokat: sof çiqindi kalkulyatori</title><link rel="stylesheet" href="lab.css"></head>
+<body><header><small>«Raqamli texnologiya va innovatsiyalar» · 4-amaliy maşğulot · <a href="index.html">barça laboratoriyalar</a></small>
+<h1>4-laboratoriya. Samokat: sof çiqindi kalkulyatori</h1></header>
+<main><div class="card"><h2>Topşiriq</h2><div class="note">Soʻrovnomadagi javoblar uluşini kiriting. Kalkulyator 1 000 km samokat safarining sof ekologik taʼsirini hisoblaydi. Samokat koeffitsiyenti xizmat muddatiga bogʻliq soddalaştirilgan model bilan baholanadi (12 oyda taxminan 125 g/km).</div></div>
+<div class="row"><div class="card"><h2>Almaştirilgan safarlar, %</h2>
+<label>Piyoda <b id="pv"></b></label><input id="p" type="range" min="0" max="100" value="40">
+<label>Avtobus yoki metro <b id="bv"></b></label><input id="b" type="range" min="0" max="100" value="30">
+<label>Taksi yoki avtomobil <b id="av"></b></label><input id="a" type="range" min="0" max="100" value="20">
+<div class="note">«Umuman bormasdim» uluşi qolgan qismdan avtomatik hisoblanadi: <b id="r"></b></div>
+<h2 style="margin-top:12px">Koeffitsiyentlar, g/km</h2>
+<label>Avtobus <b id="kbv"></b></label><input id="kb" type="range" min="20" max="120" value="60">
+<label>Avtomobil <b id="kav"></b></label><input id="ka" type="range" min="100" max="300" value="200">
+<label>Samokat xizmat muddati, oy <b id="mv"></b></label><input id="m" type="range" min="3" max="36" value="12">
+</div><div class="card"><h2>Natija (1 000 km)</h2><div class="kpi">
+<div><small>Samokat koeffitsiyenti</small><span class="out" id="ks"></span></div>
+<div><small>Almaştirilgan çiqindi</small><span class="out" id="ra"></span></div>
+<div><small>Sof taʼsir</small><span class="out" id="net"></span></div>
+<div><small>Avtomobil uluşi çegarasi</small><span class="out" id="th"></span></div></div>
+<canvas id="c" width="900" height="380"></canvas><div class="note" id="rec"></div></div></div>
+<div class="card"><h2>Savollar</h2><ol class="note" style="color:#1d2433"><li>Standart qiymatlarda sof taʼsir qanday? U qöllanmadagi 4.9-jadval bilan mos keladimi?</li><li>Xizmat muddati 12 oydan 24 oyga oşsa, çegaraviy uluş qanday özgaradi?</li><li>Avtomobil uluşi 50 % bölganda xizmat foydali bölişi uçun samokat qança muddat xizmat qiliş kerak?</li></ol></div></main>
+<script src="lab.js"></script><script>function ks(m){return 35+1080/m;} // soddalaştirilgan model: 12 oyda ≈ 125 g/km
+function calc(){let p=+$('p').value,b=+$('b').value,a=+$('a').value;const s=p+b+a;if(s>100){a=Math.max(0,100-p-b);$('a').value=a;$('av').textContent=a;}
+const r=100-p-b-a;$('r').textContent=r+' %';const kb=+$('kb').value,ka=+$('ka').value,k=ks(+$('m').value);
+const rep=(b*kb+a*ka)/100,net=k-rep;$('ks').textContent=fmt(k,0)+' g/km';$('ra').textContent=fmt(rep,0)+' kg';
+$('net').textContent=(net>0?'+':'')+fmt(net,0)+' kg';$('net').style.color=net>0?'#c00000':'#2e7d32';
+$('th').textContent=fmt(Math.min(100,k/ka*100),1)+' %';
+plot($('c'),{xs:['Samokat','Avtobus','Avtomobil','Sof'],series:[{bar:1,ys:[k,b*kb/100,a*ka/100,net],color:'#2f5597'}]});
+$('rec').textContent=net>0?'Xizmat bu hududda çiqindini oşiradi: avtomobil safarlari uluşi çegaradan past.':'Xizmat çiqindini kamaytiradi: u yetarliça avtomobil safarini almaştirmoqda.';}
+bindSliders(['p','b','a','kb','ka','m'],calc);</script></body></html>

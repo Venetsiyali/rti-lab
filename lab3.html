@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-laboratoriya. Mini-blokçeyn</title><link rel="stylesheet" href="lab.css"></head>
+<body><header><small>«Raqamli texnologiya va innovatsiyalar» · 3-amaliy maşğulot · <a href="index.html">barça laboratoriyalar</a></small>
+<h1>3-laboratoriya. Mini-blokçeyn</h1></header>
+<main><div class="card"><h2>Topşiriq</h2><div class="note">Bu zanjirda har bir blokning xeşi SHA-256 algoritmi bilan brauzerning özida hisoblanadi. Bloklarni qazing, maʼlumotni özgartirib zanjirni «buzing» va uni tiklaşga harakat qiling.</div></div>
+<div class="card"><h2>Zanjir</h2><label>Qiyinlik (boşidagi nollar soni) <b id="dv"></b></label><input id="d" type="range" min="1" max="5" value="3">
+<div id="z" class="kpi" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"></div>
+<button onclick="qosh()">+ Blok qöşiş</button> <span class="note" id="st"></span></div>
+<div class="card"><h2>Savollar</h2><ol class="note" style="color:#1d2433"><li>Ikkinçi blokdagi summani özgartiring. Qaysi bloklar qizarib ketdi va nima uçun?</li><li>Buzilgan blokni qayta qazing. Nega uçinçi blok baribir yaroqsiz qoladi?</li><li>Qiyinlikni 3 dan 4 ga oşirib qaziş vaqtini taqqoslang. Neça baravar oşdi?</li></ol></div></main>
+<script src="lab.js"></script><script>const H=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+let Z=[{m:'Genezis',n:0},{m:'Ali -> Vali: 5',n:0},{m:'Vali -> Soli: 2',n:0}];
+const d=()=>+$('d').value;
+async function xesh(i,prev){return H(i+'|'+Z[i].m+'|'+prev+'|'+Z[i].n);}
+async function draw(){let prev='0'.repeat(64),buz=false,html='';
+for(let i=0;i<Z.length;i++){const x=await xesh(i,prev);Z[i].x=x;const ok=x.startsWith('0'.repeat(d()))||i==0;if(!ok)buz=true;
+html+=`<div style="background:${buz?'#fdecea':'#eaf6ec'}"><small>${i}-blok</small>Maʼlumot: <input value="${Z[i].m}" onchange="Z[${i}].m=this.value;draw()" style="width:100%"><br>Nonce: <b>${Z[i].n}</b><br><small>Oldingi: ${prev.slice(0,16)}…</small><small>Xeş: <code>${x.slice(0,24)}…</code></small>${i?`<button onclick="qazi(${i})">Qaziş</button>`:''}</div>`;prev=x;}
+$('z').innerHTML=html;$('st').textContent=buz?'Zanjir buzilgan: qizil bloklar yaroqsiz.':'Zanjir töğri.';}
+async function qazi(i){let prev=i?Z[i-1].x:'0'.repeat(64);Z[i].n=0;const t=performance.now();$('st').textContent='Qazilmoqda…';
+while(!(await xesh(i,prev)).startsWith('0'.repeat(d())))Z[i].n++;draw();setTimeout(()=>$('st').textContent+=` ${i}-blok ${Z[i].n} urinişda, ${fmt((performance.now()-t)/1000,2)} soniyada qazildi.`,50);}
+async function qosh(){Z.push({m:'Yangi tranzaksiya',n:0});await draw();qazi(Z.length-1);}
+bindSliders(['d'],()=>{});(async()=>{for(let i=1;i<Z.length;i++){await draw();await qazi(i);}})();</script></body></html>

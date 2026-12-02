@@ -1,0 +1,24 @@
+:root { --ink:#1d2433; --muted:#5b6475; --line:#d9dee7; --acc:#2f5597; --bg:#f6f8fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:14px 16px; }
+  header small { color:var(--muted); display:block; font-size:13px; }
+  header h1 { margin:4px 0 0; font-size:19px; }
+  main { max-width:980px; margin:0 auto; padding:14px; display:grid; gap:14px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .card h2 { font-size:15px; margin:0 0 8px; }
+  .row { display:grid; grid-template-columns: 1fr; gap:12px; }
+  @media (min-width:820px){ .row { grid-template-columns: 320px 1fr; } }
+  label { display:block; font-size:14px; margin:10px 0 2px; }
+  label b { float:right; color:var(--acc); }
+  input[type=range] { width:100%; }
+  textarea { width:100%; min-height:110px; font-family: ui-monospace, Consolas, monospace; font-size:13px; border:1px solid var(--line); border-radius:6px; padding:6px; }
+  button { background:var(--acc); color:#fff; border:0; border-radius:6px; padding:8px 12px; font-size:14px; margin:6px 6px 0 0; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--acc); border:1px solid var(--acc); }
+  canvas { width:100%; height:auto; display:block; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { border-bottom:1px solid var(--line); padding:6px 4px; text-align:left; }
+  .note { font-size:13px; color:var(--muted); }
+  .legend span { display:inline-block; margin-right:12px; font-size:13px; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-1px; margin-right:4px; }
+.out{font-size:22px;font-weight:600;color:#2f5597}.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi div{background:#f6f8fb;border:1px solid #d9dee7;border-radius:8px;padding:8px}.kpi small{display:block;color:#5b6475;font-size:12px}

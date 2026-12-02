@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7-laboratoriya. Qisqa va uzoq muddatli ijara kalkulyatori</title><link rel="stylesheet" href="lab.css"></head>
+<body><header><small>«Raqamli texnologiya va innovatsiyalar» · 7-amaliy maşğulot · <a href="index.html">barça laboratoriyalar</a></small>
+<h1>7-laboratoriya. Qisqa va uzoq muddatli ijara kalkulyatori</h1></header>
+<main><div class="card"><h2>Topşiriq</h2><div class="note">Kvartira parametrlari va mavsum böyiça band keçalar sonini kiriting. Kalkulyator bir keçadan sof tuşumni, zararsizlik nuqtasini va ikki variantning yillik daromadini hisoblaydi. Turistik yiğim uy egasi tomonidan tölanadi deb olingan.</div></div>
+<div class="row"><div class="card"><h2>Kvartira (ming söm)</h2>
+<label>Bir keça narxi <b id="pv"></b></label><input id="p" type="range" min="150" max="900" step="10" value="450">
+<label>Komissiya, % <b id="cv"></b></label><input id="c" type="range" min="0" max="25" value="15">
+<label>Tozalaş <b id="tv"></b></label><input id="t" type="range" min="0" max="250" step="10" value="100">
+<label>Turistik yiğim, bir keçaga <b id="yv"></b></label><input id="y" type="range" min="0" max="100" step="5" value="0">
+<label>Kommunal (oy) <b id="kv"></b></label><input id="k" type="range" min="200" max="1500" step="50" value="600">
+<label>Uzoq muddatli ijara (oy) <b id="lv"></b></label><input id="l" type="range" min="1500" max="8000" step="100" value="4000">
+<label>Mavsumda band keçalar (8 oy) <b id="hv"></b></label><input id="h" type="range" min="0" max="30" value="22">
+<label>Mavsumdan taşqari (4 oy) <b id="ov"></b></label><input id="o" type="range" min="0" max="30" value="10">
+</div><div class="card"><h2>Natija</h2><div class="kpi">
+<div><small>Keçadan sof tuşum</small><span class="out" id="nn"></span></div>
+<div><small>Zararsizlik nuqtasi</small><span class="out" id="be"></span></div>
+<div><small>Qisqa ijara, yillik</small><span class="out" id="ys"></span></div>
+<div><small>Uzoq ijara, yillik</small><span class="out" id="yl"></span></div></div>
+<canvas id="g" width="900" height="380"></canvas><div class="note" id="rec"></div></div></div>
+<div class="card"><h2>Savollar</h2><ol class="note" style="color:#1d2433"><li>Standart qiymatlarda zararsizlik nuqtasi qança? U 7.8-jadval bilan mos keladimi?</li><li>Mavsumdan taşqari band keçalarni 10 dan 4 ga tuşiring. Qaysi variant foydali böldi?</li><li>Qança turistik yiğim uy egasi qarorini özgartiradi? Bu çoraning mahalla uçun afzalligi va kamçiligi nimada?</li></ol></div></main>
+<script src="lab.js"></script><script>function calc(){const p=+$('p').value,c=+$('c').value/100,t=+$('t').value,y=+$('y').value,k=+$('k').value,l=+$('l').value,h=+$('h').value,o=+$('o').value;
+const nn=p*(1-c)-t-y,be=(l+k)/nn,M=[o,o,h,h,h,h,h,h,h,h,o,o],S=M.map(n=>n*nn-k),YS=S.reduce((a,b)=>a+b,0);
+$('nn').textContent=fmt(nn,1);$('be').textContent=nn>0?fmt(be,1)+' keça':'—';$('ys').textContent=fmt(YS/1000,1)+' mln';$('yl').textContent=fmt(12*l/1000,1)+' mln';
+const mo=['yan','fev','mar','apr','may','iyun','iyul','avg','sen','okt','noy','dek'];
+plot($('g'),{xs:mo,series:[{ys:S,color:'#2f5597'},{ys:M.map(()=>l),color:'#7f7f7f'}],hlines:[]});
+$('rec').textContent=(YS>12*l?'Uy egasi uçun qisqa muddatli ijara foydaliroq':'Uy egasi uçun uzoq muddatli ijara foydaliroq')+`: farq ${fmt(Math.abs(YS-12*l)/1000,1)} mln söm. Kök çiziq — qisqa, kulrang — uzoq muddatli ijaraning oylik daromadi (ming söm).`;}
+bindSliders(['p','c','t','y','k','l','h','o'],calc);</script></body></html>

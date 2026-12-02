@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6-laboratoriya. Gig-işçi daromadi kalkulyatori</title><link rel="stylesheet" href="lab.css"></head>
+<body><header><small>«Raqamli texnologiya va innovatsiyalar» · 6-amaliy maşğulot · <a href="index.html">barça laboratoriyalar</a></small>
+<h1>6-laboratoriya. Gig-işçi daromadi kalkulyatori</h1></header>
+<main><div class="card"><h2>Topşiriq</h2><div class="note">Iş vaqti, buyurtmalar va xarajatlarni kiriting. Kalkulyator barça sarflangan soatlarni, jumladan buyurtma kutiş vaqtini hisobga olib, sof soatlik daromadni topadi. Xarajat koeffitsientlari şartli: bir buyurtma örtaça 3 km, avtomobilda 1 km yoqilği 900 söm va taʼmir 250 söm, soliq yalpi daromadning 4,5 %.</div></div>
+<div class="row"><div class="card"><h2>Kiriş</h2>
+<label>Transport <select id="tr"><option value="car">Avtomobil</option><option value="bike">Elektr velosiped</option></select></label>
+<label>Kuniga soat <b id="hv"></b></label><input id="h" type="range" min="2" max="14" value="12">
+<label>Oyiga kun <b id="dv"></b></label><input id="d" type="range" min="4" max="30" value="26">
+<label>Buyurtmalar soatiga (faol vaqtda) <b id="ov"></b></label><input id="o" type="range" min="1" max="4" step="0.1" value="1.8">
+<label>Bir buyurtma haqi, söm <b id="pv"></b></label><input id="p" type="range" min="8000" max="40000" step="500" value="20000">
+<label>Kutiş vaqti uluşi, % <b id="wv"></b></label><input id="w" type="range" min="0" max="50" value="20">
+<label>Komissiya, % <b id="cv"></b></label><input id="c" type="range" min="0" max="35" value="20">
+</div><div class="card"><h2>Oylik natija</h2><div class="kpi">
+<div><small>Yalpi daromad</small><span class="out" id="g"></span></div>
+<div><small>Xarajatlar</small><span class="out" id="x"></span></div>
+<div><small>Sof daromad</small><span class="out" id="n"></span></div>
+<div><small>Sof soatlik</small><span class="out" id="nh"></span></div></div>
+<canvas id="cv2" width="900" height="380"></canvas><div class="note" id="rec"></div></div></div>
+<div class="card"><h2>Savollar</h2><ol class="note" style="color:#1d2433"><li>Standart qiymatlarda sof soatlik daromad qança? U qöllanmadagi 6.4-bölimdagi eskiriş bilan hisoblangan natijaga (≈ 13 500 söm) yaqinmi?</li><li>Kutiş uluşini 0 dan 40 % gaça oşiring. Sof soatlik daromad neça foizga kamaydi?</li><li>Elektr velosipedga ötib, kuniga 4 soat, oyiga 16 kun işlang. Natijani avtomobil bilan soliştiring.</li></ol></div></main>
+<script src="lab.js"></script><script>function calc(){const car=$('tr').value=='car',h=+$('h').value,d=+$('d').value,o=+$('o').value,p=+$('p').value,w=+$('w').value/100,c=+$('c').value/100;
+const H=h*d,act=H*(1-w),G=act*o*p,km=act*o*3;
+const fuel=car?km*900:km*60,rep=car?km*250:km*80,tel=200000,tax=0.045*G,amort=car?800000:150000;
+const com=G*c,X=com+fuel+rep+tel+tax+amort,N=G-X;
+$('g').textContent=fmt(G/1e6,2)+' mln';$('x').textContent=fmt(X/1e6,2)+' mln';$('n').textContent=fmt(N/1e6,2)+' mln';$('nh').textContent=fmt(N/H,0)+' söm';
+plot($('cv2'),{xs:['Komissiya','Yoqilği/zaryad','Taʼmir','Aloqa','Soliq','Eskiriş','Sof'],series:[{bar:1,ys:[com,fuel,rep,tel,tax,amort,N].map(v=>v/1e6),color:'#2f5597'}]});
+$('rec').textContent=`Jami ${H} soat sarflandi, şundan ${fmt(H*w,0)} soati — haqi tölanmaydigan kutiş. Ustunlar mln söm hisobida.`;}
+$('tr').addEventListener('change',calc);bindSliders(['h','d','o','p','w','c'],calc);</script></body></html>
